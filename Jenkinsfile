@@ -2,7 +2,7 @@ pipeline {
     agent any
 
     tools {
-        maven 'sonar'
+        maven 'Maven-3'
     }
 
     stages {
