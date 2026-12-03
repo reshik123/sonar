@@ -1,35 +1,55 @@
 pipeline {
     agent any
 
-    tools {
-        maven 'Maven-3'
-    }
-
+           tools {
+    maven 'Maven-3'
+}
     stages {
-        stage('Build') {
+
+        stage('Git Checkout') {
             steps {
-                bat 'mvn clean compile'
+                echo 'Fetching code from GitHub'
+                checkout scm
             }
         }
 
-        stage('Test') {
+        stage('Maven Validation') {
             steps {
-                bat 'mvn test'
+                bat 'mvn validate'
+            }
+        }
+
+        stage('Build and Test') {
+            steps {
+                bat 'mvn clean package'
+            }
+            post {
+                always {
+                    junit allowEmptyResults: true,
+                          testResults: '**/target/surefire-reports/*.xml'
+                }
             }
         }
 
         stage('SonarQube Analysis') {
             steps {
-                withSonarQubeEnv('SonarQube') {
-                    bat 'mvn sonar:sonar'
+                echo 'Running SonarQube Analysis'
+
+                withSonarQubeEnv('SonarQube-Local') {
+                    bat 'mvn sonar:sonar -Dsonar.projectKey=Jenkins-Calculator'
                 }
             }
         }
 
-        stage('Package') {
-            steps {
-                bat 'mvn package'
-            }
+    }
+
+    post {
+        success {
+            echo 'Build and SonarQube Analysis Successful!'
+        }
+
+        failure {
+            echo 'Build Failed. Check Console Output.'
         }
     }
 }
