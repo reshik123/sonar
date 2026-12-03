@@ -1,8 +1,9 @@
 pipeline {
     agent any
     tools {
-        maven 'Maven-3'
-    }
+jdk 'JDK 25'
+maven 'Maven-3.10'
+}
     stages {
         stage('SCM Synchronization') {
             steps {
